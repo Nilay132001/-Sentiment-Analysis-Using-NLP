@@ -6,7 +6,9 @@ from passlib.context import CryptContext
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 from pymongo import MongoClient
+import os
 import pickle
+import warnings
 import re
 import nltk
 from nltk.corpus import stopwords
@@ -14,12 +16,18 @@ from nltk.tokenize import word_tokenize
 from nltk.stem import PorterStemmer
 
 # === CONFIG ===
-SECRET_KEY = "your-secret-key"
+SECRET_KEY = os.environ.get("SECRET_KEY")
+if not SECRET_KEY:
+    warnings.warn(
+        "SECRET_KEY is not set; using an insecure development key. "
+        "Set the SECRET_KEY environment variable before deploying.")
+    SECRET_KEY = "your-secret-key"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 # Initialize MongoDB
-client = MongoClient("mongodb://localhost:27017/")
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017/")
+client = MongoClient(MONGO_URL)
 db = client["sentiment_db"]
 users = db["users"]
 
