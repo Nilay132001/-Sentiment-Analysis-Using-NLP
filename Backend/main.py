@@ -6,6 +6,7 @@ from passlib.context import CryptContext
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 from pymongo import MongoClient
+import os
 import pickle
 import re
 import nltk
@@ -14,12 +15,17 @@ from nltk.tokenize import word_tokenize
 from nltk.stem import PorterStemmer
 
 # === CONFIG ===
-SECRET_KEY = "your-secret-key"
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY must be set to a random value of at least 32 characters, "
+        "for example: export SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 # Initialize MongoDB
-client = MongoClient("mongodb://localhost:27017/")
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017/")
+client = MongoClient(MONGO_URL)
 db = client["sentiment_db"]
 users = db["users"]
 

@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pydantic
+passlib[bcrypt]
+python-jose[cryptography]
+pymongo
+nltk
+# model.pkl was saved with scikit-learn 1.3.2; other versions warn and may fail to load it.
+# 1.3.2 has wheels for Python 3.8-3.12 (the notebook used 3.11).
+scikit-learn==1.3.2
