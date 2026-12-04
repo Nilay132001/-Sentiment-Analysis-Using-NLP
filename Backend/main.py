@@ -8,7 +8,6 @@ from datetime import datetime, timedelta
 from pymongo import MongoClient
 import os
 import pickle
-import warnings
 import re
 import nltk
 from nltk.corpus import stopwords
@@ -16,12 +15,11 @@ from nltk.tokenize import word_tokenize
 from nltk.stem import PorterStemmer
 
 # === CONFIG ===
-SECRET_KEY = os.environ.get("SECRET_KEY")
-if not SECRET_KEY:
-    warnings.warn(
-        "SECRET_KEY is not set; using an insecure development key. "
-        "Set the SECRET_KEY environment variable before deploying.")
-    SECRET_KEY = "your-secret-key"
+SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError(
+        "SECRET_KEY must be set to a random value of at least 32 characters, "
+        "for example: export SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

@@ -17,7 +17,7 @@ The labels come from the `sentiment` column of the training data. `LabelEncoder`
 
 `Backend/twitter_training.csv` (74,682 rows) and `Backend/twitter_validation.csv` (1,000 rows) have no header and four columns: id, entity (for example Borderlands, Microsoft), sentiment and tweet text. This layout matches the Kaggle "Twitter Entity Sentiment Analysis" dataset.
 
-In `Backend/proj.ipynb` the two files are concatenated (75,682 rows), rows with empty text are dropped and duplicate texts removed, leaving 69,974 rows: 21,258 Negative, 19,200 Positive, 17,213 Neutral, 12,303 Irrelevant.
+In `Backend/proj.ipynb` the two files are concatenated (75,682 rows), rows with missing (NaN) text are dropped and duplicate texts removed, leaving 69,974 rows: 21,258 Negative, 19,200 Positive, 17,213 Neutral, 12,303 Irrelevant.
 
 ## Approach
 
@@ -91,16 +91,16 @@ curl -X POST http://127.0.0.1:8000/predict -H "Content-Type: application/json" \
 
 ## Setup
 
-Requirements: Python 3 (the notebook ran on 3.11) and a running MongoDB instance.
+Requirements: Python 3.11 (3.8–3.12 work; `model.pkl` needs scikit-learn 1.3.2, which has no wheels for newer Pythons) and a running MongoDB instance.
 
 ```bash
 cd Backend
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-`model.pkl` was pickled with scikit-learn; loading it with a very different scikit-learn version may warn or fail.
+`model.pkl` was pickled with scikit-learn 1.3.2, which `requirements.txt` pins. Other versions warn and may fail to load it.
 
 Download the NLTK data the API uses (stopwords and the punkt tokenizer; recent NLTK versions also need `punkt_tab`):
 
@@ -112,7 +112,7 @@ Start MongoDB locally (default `mongodb://localhost:27017/`), then set the envir
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SECRET_KEY` | none (falls back to an insecure development key with a warning) | Signs JWTs |
+| `SECRET_KEY` | required, at least 32 characters (the app refuses to start without it) | Signs JWTs |
 | `MONGO_URL` | `mongodb://localhost:27017/` | MongoDB connection string |
 
 ```bash
@@ -169,4 +169,6 @@ Result images shown by the frontend for each class:
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+The code is MIT licensed. See [LICENSE](LICENSE).
+
+The tweet data in `Backend/twitter_training.csv` and `Backend/twitter_validation.csv` is not covered by that license. It comes from the Kaggle "Twitter Entity Sentiment Analysis" dataset and stays under that dataset's own terms and X's terms for tweet content.
